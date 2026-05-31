@@ -24,12 +24,14 @@ export function filterArray<T>(arr: T[], predicate: Predicate<T>): T[] {
   return result;
 }
 
+export function isArray(value: unknown): value is unknown[] {
+  return typeof value === "object" && value !== null && "length" in value;
+}
+
 export function getKeys(obj: PlainObject): string[] {
   const keys: string[] = [];
   for (const key in obj) {
-    if (Object.prototype.hasOwnProperty.call(obj, key)) {
-      push(keys, key);
-    }
+    push(keys, key);
   }
   return keys;
 }
@@ -40,11 +42,9 @@ export function filterObjectKeys<V>(
 ): Record<string, V> {
   const result: Record<string, V> = {};
   for (const key in obj) {
-    if (Object.prototype.hasOwnProperty.call(obj, key)) {
-      const val = obj[key] as V;
-      if (predicate(val, key)) {
-        result[key] = val;
-      }
+    const val = obj[key] as V;
+    if (predicate(val, key)) {
+      result[key] = val;
     }
   }
   return result;
