@@ -13,5 +13,7 @@
     "noImplicitAny": true,
     "removeComments": true,
     "skipLibCheck": true
-  }
+  },
+  "include": ["lib"],
+  "exclude": ["node_modules", "dist", "ts-autocomplete-trie"]
 }
