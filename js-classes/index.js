@@ -83,3 +83,46 @@ class IntBuilder extends BaseBuilder {
     return Math.floor(Math.random() * (to - from + 1)) + from;
   }
 }
+
+function StringBuilder(value) {
+  BaseBuilder.call(this, value === undefined ? "" : value);
+}
+
+StringBuilder.prototype = Object.create(BaseBuilder.prototype);
+StringBuilder.prototype.constructor = StringBuilder;
+
+StringBuilder.prototype._plus = function (val, args) {
+  var result = val;
+  for (var i = 0; i < args.length; i++) {
+    result += args[i];
+  }
+  return result;
+};
+
+StringBuilder.prototype._minus = function (val, args) {
+  var n = args[0];
+  return val.substring(0, val.length - n);
+};
+
+StringBuilder.prototype._multiply = function (val, n) {
+  return val.repeat(n);
+};
+
+StringBuilder.prototype._divide = function (val, n) {
+  var k = Math.floor(val.length / n);
+  return val.substring(0, k);
+};
+
+StringBuilder.prototype.remove = function (str) {
+  this.queue.push(function (val) {
+    return val.split(str).join("");
+  });
+  return this;
+};
+
+StringBuilder.prototype.sub = function (from, n) {
+  this.queue.push(function (val) {
+    return val.substring(from, from + n);
+  });
+  return this;
+};
