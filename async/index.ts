@@ -1,6 +1,5 @@
 import { Executor } from "./server/executor";
 
-// DataItem matches the structure defined in executor.ts
 type DataItem = { id: string; value: number };
 
 const stats = {
@@ -21,13 +20,11 @@ async function task(data: DataItem[]): Promise<void> {
 
   return new Promise<void>((resolve) => {
     const next = () => {
-      // If all items are processed, we are done
       if (stats.processed === totalItems) {
         resolve();
         return;
       }
 
-      // Dispatch tasks until we reach the concurrency limit or run out of items
       while (activeRequests < MAX_CONCURRENT_REQUESTS && currentIndex < totalItems) {
         const itemIndex = currentIndex++;
         const item = data[itemIndex]!;
@@ -35,7 +32,6 @@ async function task(data: DataItem[]): Promise<void> {
         activeRequests++;
         dispatchedCount++;
 
-        // processItem resolves when the item completes all its attempts
         processItem(item).finally(() => {
           activeRequests--;
           stats.processed++;
@@ -81,13 +77,11 @@ async function task(data: DataItem[]): Promise<void> {
       }
     };
 
-    // Kick off the initial batch of tasks
     next();
   });
 }
 
 process.on("exit", () => {
-  // Any items that were never dispatched are considered skipped
   stats.skipped = 3000 - dispatchedCount;
 
   console.log("--- Final Results ---");
