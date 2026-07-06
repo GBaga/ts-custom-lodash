@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Autocomplete Trie Showcase</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Plus+Jakarta+Sans:wght@300;400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-gradient: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #09090b 100%);
+        --panel-bg: rgba(20, 20, 25, 0.6);
+        --panel-border: rgba(255, 255, 255, 0.08);
+        --primary-glow: rgba(99, 102, 241, 0.15);
+        --text-primary: #f4f4f5;
+        --text-secondary: #a1a1aa;
+        --accent: #6366f1;
+        --accent-hover: #4f46e5;
+        --accent-glow: 0 0 20px rgba(99, 102, 241, 0.4);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        background: var(--bg-gradient);
+        color: var(--text-primary);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        overflow-x: hidden;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 540px;
+        z-index: 10;
+      }
+
+      .card {
+        background: var(--panel-bg);
+        border: 1px solid var(--panel-border);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-radius: 24px;
+        padding: 40px;
+        box-shadow:
+          0 20px 40px rgba(0, 0, 0, 0.4),
+          0 0 80px var(--primary-glow);
+        text-align: center;
+        animation: fadeIn 0.8s ease-out;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      h1 {
+        font-family: "Outfit", sans-serif;
+        font-weight: 800;
+        font-size: 2.5rem;
+        background: linear-gradient(to right, #ffffff, #a5b4fc, #6366f1);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 8px;
+        letter-spacing: -0.5px;
+      }
+
+      p.subtitle {
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+        margin-bottom: 32px;
+        font-weight: 300;
+      }
+
+      .search-wrapper {
+        position: relative;
+        width: 100%;
+        text-align: left;
+      }
+
+      input[type="text"] {
+        width: 100%;
+        padding: 16px 20px;
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid var(--panel-border);
+        border-radius: 16px;
+        color: var(--text-primary);
+        font-size: 1.1rem;
+        font-family: inherit;
+        outline: none;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      input[type="text"]:focus {
+        border-color: var(--accent);
+        box-shadow: var(--accent-glow);
+        background: rgba(0, 0, 0, 0.5);
+      }
+
+      .suggestions-list {
+        margin-top: 12px;
+        list-style: none;
+        background: rgba(15, 15, 20, 0.95);
+        border: 1px solid var(--panel-border);
+        border-radius: 16px;
+        max-height: 260px;
+        overflow-y: auto;
+        opacity: 0;
+        transform: translateY(-10px);
+        pointer-events: none;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      }
+
+      .suggestions-list.active {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: all;
+      }
+
+      .suggestions-list li {
+        padding: 14px 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        cursor: pointer;
+        transition: all 0.2s ease;
+        color: var(--text-secondary);
+        font-weight: 400;
+      }
+
+      .suggestions-list li:last-child {
+        border-bottom: none;
+      }
+
+      .suggestions-list li:hover {
+        background: rgba(99, 102, 241, 0.1);
+        color: var(--text-primary);
+        padding-left: 24px;
+      }
+
+      .suggestions-list li span.highlight {
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      .info-badge {
+        display: inline-block;
+        margin-top: 24px;
+        padding: 6px 14px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--panel-border);
+        border-radius: 100px;
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="card">
+        <h1>Prefix Tree Search</h1>
+        <p class="subtitle">Fast prefix matching using a custom TypeScript Trie</p>
+        <div class="search-wrapper">
+          <input
+            type="text"
+            id="autocomplete-input"
+            placeholder="Type to search languages..."
+            autocomplete="off"
+          />
+          <ul class="suggestions-list" id="suggestions"></ul>
+        </div>
+        <span class="info-badge">Trie Data Structure</span>
+      </div>
+    </div>
+    <script type="module" src="/main.ts"></script>
+  </body>
+</html>
